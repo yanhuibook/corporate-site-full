@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace app\controller\api;
 
 use app\service\NewsService;
+use app\service\OperationLogger;
 use app\validate\NewsValidate;
 
 class News extends \app\BaseController
@@ -31,6 +32,7 @@ class News extends \app\BaseController
         (new NewsValidate())->goCheck($data);
         $payload = $this->payload($data, null);
         $id = $this->service->transaction(fn () => $this->service->create($payload));
+        OperationLogger::log(request(), 'news.create', 'news', (int) $id, ['title' => $payload['title']]);
 
         return $this->success(['id' => $id]);
     }
@@ -44,6 +46,7 @@ class News extends \app\BaseController
         $payload = $this->payload($data, $current);
         $payload['updated_at'] = date('Y-m-d H:i:s');
         $this->service->transaction(fn () => $this->service->update((int) $id, $payload));
+        OperationLogger::log(request(), 'news.update', 'news', (int) $id, ['title' => $payload['title']]);
 
         return $this->success(null, 'ok');
     }
@@ -51,6 +54,7 @@ class News extends \app\BaseController
     public function delete($id)
     {
         $this->service->transaction(fn () => $this->service->softDelete((int) $id));
+        OperationLogger::log(request(), 'news.delete', 'news', (int) $id, ['id' => (int) $id]);
 
         return $this->success(null, 'ok');
     }

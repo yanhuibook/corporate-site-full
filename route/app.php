@@ -12,6 +12,7 @@ use app\controller\api\Auth;
 use app\controller\api\CaseController as ApiCase;
 use app\controller\api\Dashboard;
 use app\controller\api\File as ApiFile;
+use app\controller\api\Log as ApiLog;
 use app\controller\api\News as ApiNews;
 use app\controller\api\NewsCategory;
 use app\controller\api\Product as ApiProduct;
@@ -79,4 +80,6 @@ Route::group('api/admin', function () {
     Route::put('users/<id>', [ApiUser::class, 'update']);
     Route::post('users/<id>/password', [ApiUser::class, 'resetPassword']);
     Route::delete('users/<id>', [ApiUser::class, 'delete']);
+
+    Route::get('logs', [ApiLog::class, 'index']);
 })->middleware([AdminAuth::class])->completeMatch();

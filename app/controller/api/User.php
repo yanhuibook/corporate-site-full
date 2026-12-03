@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace app\controller\api;
 
+use app\service\OperationLogger;
 use app\service\UserService;
 use think\facade\Db;
 
@@ -57,6 +58,8 @@ class User extends \app\BaseController
             return $newId;
         });
 
+        OperationLogger::log(request(), 'user.create', 'admin', (int) $id, ['username' => $username]);
+
         return $this->success(['id' => $id]);
     }
 
@@ -79,6 +82,7 @@ class User extends \app\BaseController
             ]);
             $this->service->replaceRoles($id, is_array($roleIds) ? $roleIds : []);
         });
+        OperationLogger::log(request(), 'user.update', 'admin', $id, ['username' => $username]);
 
         return $this->success(null, 'ok');
     }
@@ -95,6 +99,7 @@ class User extends \app\BaseController
                 'updated_at'    => date('Y-m-d H:i:s'),
             ]);
         });
+        OperationLogger::log(request(), 'user.password.reset', 'admin', (int) $id, ['id' => (int) $id]);
 
         return $this->success(null, 'ok');
     }
@@ -106,6 +111,7 @@ class User extends \app\BaseController
             Db::name('admins')->where('id', $id)->update(['deleted_at' => date('Y-m-d H:i:s')]);
             Db::name('admin_role')->where('admin_id', $id)->delete();
         });
+        OperationLogger::log(request(), 'user.delete', 'admin', $id, ['id' => $id]);
 
         return $this->success(null, 'ok');
     }

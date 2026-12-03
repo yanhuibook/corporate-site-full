@@ -5,5 +5,6 @@ return [
         'migrate' => app\command\Migrate::class,
         'rule:scan' => app\command\RuleScan::class,
         'rule:grant' => app\command\RuleGrant::class,
+        'log:cleanup' => app\command\OperationLogCleanup::class,
     ],
 ];

@@ -1,4 +1,4 @@
-import { Odometer, Document, Files, FolderOpened, Goods, Picture, Tools, User } from '@element-plus/icons-vue';
+import { Odometer, Document, Files, FolderOpened, Goods, Picture, Tickets, Tools, User } from '@element-plus/icons-vue';
 
 const ICONS = {
   dashboard: Odometer,
@@ -8,7 +8,8 @@ const ICONS = {
   cases: Picture,
   files: FolderOpened,
   settings: Tools,
-  users: User
+  users: User,
+  logs: Tickets
 };
 
 /** 菜单图标兜底：meta.icon 优先，其次按路由路径映射，最后统一回退到 Document。 */
