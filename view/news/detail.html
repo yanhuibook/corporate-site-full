@@ -1,0 +1,17 @@
+{extend name="layout/public" /}
+
+{block name="title"}{$news.title} - {$settings.seo_title|default='企业官网'}{/block}
+
+{block name="content"}
+<section class="page-section">
+    <article class="detail-content">
+        <h1>{$news.title}</h1>
+        <div class="detail-meta">
+            {if !empty($category)}<span>{$category.name}</span> · {/if}
+            <span>{$news.published_at|format_date='Y-m-d H:i'}</span>
+        </div>
+        {if !empty($news.cover_image)}<img class="card-cover" src="{$news.cover_image}" alt="{$news.title}">{/if}
+        <div class="detail-body">{$news.content|raw}</div>
+    </article>
+</section>
+{/block}

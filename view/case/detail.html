@@ -1,0 +1,17 @@
+{extend name="layout/public" /}
+
+{block name="title"}{$case.title} - {$settings.seo_title|default='企业官网'}{/block}
+
+{block name="content"}
+<section class="page-section">
+    <article class="detail-content">
+        <h1>{$case.title}</h1>
+        <div class="detail-meta">
+            {if !empty($case.client)}<span>{$case.client}</span> · {/if}
+            <span>{$case.published_at|format_date='Y-m-d'}</span>
+        </div>
+        {if !empty($case.cover_image)}<img class="card-cover" src="{$case.cover_image}" alt="{$case.title}">{/if}
+        <div class="detail-body">{$case.content|raw}</div>
+    </article>
+</section>
+{/block}

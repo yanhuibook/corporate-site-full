@@ -1,0 +1,93 @@
+{extend name="layout/public" /}
+
+{block name="title"}{$settings.seo_title|default='企业官网'}{/block}
+
+{block name="content"}
+<section class="hero">
+    <div class="hero-inner">
+        <h1>{$settings.site_name|default='企业官网'}</h1>
+        <p>{$settings.company_intro|default='专业的企业服务与解决方案提供商。'}</p>
+    </div>
+</section>
+
+<section class="page-section">
+    <h2 class="section-heading">核心业务</h2>
+    <p class="section-subheading">围绕客户需求提供稳定可靠的产品与服务</p>
+    <div class="card-grid">
+        <article class="card"><div class="card-body"><h3 class="card-title">产品与解决方案</h3><p class="card-meta">面向业务场景的产品组合与实施服务。</p></div></article>
+        <article class="card"><div class="card-body"><h3 class="card-title">项目交付</h3><p class="card-meta">从需求到上线的全流程项目交付能力。</p></div></article>
+        <article class="card"><div class="card-body"><h3 class="card-title">持续服务</h3><p class="card-meta">上线后的运维、优化与技术支持。</p></div></article>
+    </div>
+</section>
+
+<section class="page-section">
+    <h2 class="section-heading">最新新闻</h2>
+    <p class="section-subheading">了解公司动态与行业资讯</p>
+    {if empty($latestNews)}
+        <p class="card-meta">暂无新闻。</p>
+    {else /}
+        <div class="card-grid">
+            {volist name="latestNews" id="item"}
+            <article class="card">
+                {if !empty($item.cover_image)}<img class="card-cover" src="{$item.cover_image}" alt="{$item.title}">{/if}
+                <div class="card-body">
+                    <h3 class="card-title"><a href="/news/{$item.id}">{$item.title}</a></h3>
+                    <div class="card-meta">{$item.published_at|format_date='Y-m-d'}</div>
+                    <p class="card-meta">{$item.summary|default=''}</p>
+                </div>
+            </article>
+            {/volist}
+        </div>
+    {/if}
+</section>
+
+<section class="page-section">
+    <h2 class="section-heading">精选产品</h2>
+    <p class="section-subheading">在售产品推荐</p>
+    {if empty($featuredProducts)}
+        <p class="card-meta">暂无推荐产品。</p>
+    {else /}
+        <div class="card-grid">
+            {volist name="featuredProducts" id="item"}
+            <article class="card">
+                {if !empty($item.cover_image)}<img class="card-cover" src="{$item.cover_image}" alt="{$item.name}">{/if}
+                <div class="card-body">
+                    <h3 class="card-title"><a href="/products/{$item.id}">{$item.name}</a></h3>
+                    <p class="card-meta">{$item.summary|default=''}</p>
+                </div>
+            </article>
+            {/volist}
+        </div>
+    {/if}
+</section>
+
+<section class="page-section">
+    <h2 class="section-heading">精选案例</h2>
+    <p class="section-subheading">客户合作实践</p>
+    {if empty($featuredCases)}
+        <p class="card-meta">暂无推荐案例。</p>
+    {else /}
+        <div class="card-grid">
+            {volist name="featuredCases" id="item"}
+            <article class="card">
+                {if !empty($item.cover_image)}<img class="card-cover" src="{$item.cover_image}" alt="{$item.title}">{/if}
+                <div class="card-body">
+                    <h3 class="card-title"><a href="/cases/{$item.id}">{$item.title}</a></h3>
+                    <div class="card-meta">{$item.client|default=''}</div>
+                    <p class="card-meta">{$item.summary|default=''}</p>
+                </div>
+            </article>
+            {/volist}
+        </div>
+    {/if}
+</section>
+
+<section class="page-section">
+    <h2 class="section-heading">联系我们</h2>
+    <ul class="contact-list">
+        {if !empty($settings.contact_address)}<li><strong>地址</strong>{$settings.contact_address}</li>{/if}
+        {if !empty($settings.contact_phone)}<li><strong>电话</strong>{$settings.contact_phone}</li>{/if}
+        {if !empty($settings.contact_email)}<li><strong>邮箱</strong>{$settings.contact_email}</li>{/if}
+    </ul>
+</section>
+{/block}

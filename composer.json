@@ -1,0 +1,21 @@
+{
+  "name": "corporate-site/full",
+  "description": "企业官网内容管理系统",
+  "type": "project",
+  "require": {
+    "php": ">=8.0",
+    "topthink/framework": "^8.0",
+    "topthink/think-orm": "^3.0",
+    "topthink/think-template": "^3.0"
+  },
+  "autoload": {
+    "psr-4": {
+      "app\\": "app"
+    }
+  },
+  "config": {
+    "optimize-autoloader": true
+  },
+  "minimum-stability": "stable",
+  "prefer-stable": true
+}

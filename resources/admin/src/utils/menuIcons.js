@@ -1,0 +1,19 @@
+import { Odometer, Document, Files, FolderOpened, Goods, Picture, Tools, User } from '@element-plus/icons-vue';
+
+const ICONS = {
+  dashboard: Odometer,
+  news: Document,
+  categories: Files,
+  products: Goods,
+  cases: Picture,
+  files: FolderOpened,
+  settings: Tools,
+  users: User
+};
+
+/** 菜单图标兜底：meta.icon 优先，其次按路由路径映射，最后统一回退到 Document。 */
+export function resolveMenuIcon(item) {
+  const icon = item?.meta?.icon;
+  if (icon) return icon;
+  return ICONS[item?.path] || Document;
+}

@@ -1,0 +1,28 @@
+{extend name="layout/public" /}
+
+{block name="title"}产品 - {$settings.seo_title|default='企业官网'}{/block}
+
+{block name="content"}
+<section class="page-section">
+    <h1 class="section-heading">产品</h1>
+    <p class="section-subheading">在售产品与服务</p>
+
+    {if $list->isEmpty()}
+        <p class="card-meta">暂无产品。</p>
+    {else /}
+        <div class="card-grid">
+            {volist name="list" id="item"}
+            <article class="card">
+                {if !empty($item.cover_image)}<img class="card-cover" src="{$item.cover_image}" alt="{$item.name}">{/if}
+                <div class="card-body">
+                    <h2 class="card-title"><a href="/products/{$item.id}">{$item.name}</a></h2>
+                    {if !empty($item.category)}<div class="card-meta">{$item.category}</div>{/if}
+                    <p class="card-meta">{$item.summary|default=''}</p>
+                </div>
+            </article>
+            {/volist}
+        </div>
+        <div class="pagination">{$list->render()|raw}</div>
+    {/if}
+</section>
+{/block}

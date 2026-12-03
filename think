@@ -1,0 +1,8 @@
+#!/usr/bin/env php
+<?php
+namespace think;
+
+// ThinkPHP 8 控制台入口。vendor/ 由 composer install 生成。
+require __DIR__ . '/vendor/autoload.php';
+
+(new App())->console->run();

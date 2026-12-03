@@ -1,0 +1,17 @@
+{extend name="layout/public" /}
+
+{block name="title"}{$product.name} - {$settings.seo_title|default='企业官网'}{/block}
+
+{block name="content"}
+<section class="page-section">
+    <article class="detail-content">
+        <h1>{$product.name}</h1>
+        <div class="detail-meta">
+            {if !empty($product.category)}<span>{$product.category}</span> · {/if}
+            <span>{$product.published_at|format_date='Y-m-d'}</span>
+        </div>
+        {if !empty($product.cover_image)}<img class="card-cover" src="{$product.cover_image}" alt="{$product.name}">{/if}
+        <div class="detail-body">{$product.content|raw}</div>
+    </article>
+</section>
+{/block}
