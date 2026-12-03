@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace app\command;
 
+use app\service\SystemSettingsService;
 use think\console\Command;
 use think\console\Input;
 use think\console\Output;
@@ -18,14 +19,14 @@ class OperationLogCleanup extends Command
 
     protected function execute(Input $input, Output $output): int
     {
-        $days = 90;
+        $days = 180;
         try {
-            $configured = Db::name('settings')->where('setting_key', 'operation_log_retention_days')->value('setting_value');
-            if ($configured !== null && (int) $configured > 0) {
-                $days = (int) $configured;
+            $maintenance = SystemSettingsService::all()[SystemSettingsService::KEY_MAINTENANCE];
+            if ((int) ($maintenance['log_retention_days'] ?? 0) > 0) {
+                $days = (int) $maintenance['log_retention_days'];
             }
         } catch (Throwable $e) {
-            $days = 90;
+            $days = 180;
         }
 
         $count = Db::name('operation_logs')

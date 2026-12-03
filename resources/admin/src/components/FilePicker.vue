@@ -54,7 +54,7 @@
 import { computed, ref } from 'vue';
 import { ElMessage } from 'element-plus';
 import PaginationBar from './PaginationBar.vue';
-import { listFiles, uploadFile } from '../api/file.api';
+import { listFileCategories, listFiles, uploadFile } from '../api/file.api';
 import { acceptForCategory, fileCategoryLabel, FILE_CATEGORY_OPTIONS, formatFileSize } from '../utils/files';
 import { formatDateTime } from '../utils/datetime';
 
@@ -76,12 +76,17 @@ const uploading = ref(false);
 const selected = ref(null);
 const pending = ref(null);
 const uploadRef = ref(null);
+const categoryOptions = ref(FILE_CATEGORY_OPTIONS);
 
 const availableCategories = computed(() => {
-  if (!props.categories || props.categories.length === 0) return FILE_CATEGORY_OPTIONS;
-  return FILE_CATEGORY_OPTIONS.filter((item) => props.categories.includes(item.value));
+  const options = categoryOptions.value.length ? categoryOptions.value : FILE_CATEGORY_OPTIONS;
+  if (!props.categories || props.categories.length === 0) return options;
+  return options.filter((item) => props.categories.includes(item.value));
 });
-const currentAccept = computed(() => acceptForCategory(category.value));
+const currentAccept = computed(() => {
+  const current = availableCategories.value.find((item) => item.value === category.value);
+  return current?.accept || acceptForCategory(category.value);
+});
 
 function isSelected(row) {
   return Boolean(selected.value && row && selected.value.id === row.id);
@@ -95,7 +100,18 @@ function rowClassName({ row }) {
   return isSelected(row) ? 'picker-selected-row' : '';
 }
 
-function open(preferred = '') {
+async function loadCategoryOptions() {
+  try {
+    const res = await listFileCategories();
+    const list = res.data?.list || [];
+    categoryOptions.value = list.length ? list : FILE_CATEGORY_OPTIONS;
+  } catch (e) {
+    categoryOptions.value = FILE_CATEGORY_OPTIONS;
+  }
+}
+
+async function open(preferred = '') {
+  await loadCategoryOptions();
   const wanted = String(preferred || '');
   category.value = availableCategories.value.some((item) => item.value === wanted)
     ? wanted

@@ -74,18 +74,7 @@ class FileService extends ContentService
     /** @return array<int, array<string, mixed>> */
     public function categories(): array
     {
-        $result = [];
-        foreach (self::CATEGORIES as $value => $config) {
-            $result[] = [
-                'value' => $value,
-                'label' => $config['label'],
-                'accept' => $config['accept'],
-                'max_size' => $config['max_size'],
-                'ext' => $config['ext'],
-            ];
-        }
-
-        return $result;
+        return SystemSettingsService::categoryOptions();
     }
 
     /** @return array<string, mixed> */
@@ -95,23 +84,33 @@ class FileService extends ContentService
             throw ApiException::param('请选择有效的上传文件');
         }
 
+        $global = SystemSettingsService::all()[SystemSettingsService::KEY_UPLOAD_GLOBAL];
+        if (!$global['enabled']) {
+            throw ApiException::param('系统已关闭文件上传');
+        }
+
         $originalName = $this->originalName($file);
         $ext = strtolower((string) pathinfo($originalName, PATHINFO_EXTENSION));
         $category = $this->resolveCategory($category, $ext);
-        $config = self::CATEGORIES[$category];
+        $config = SystemSettingsService::categoryConfig($category);
+        if (!$config) {
+            throw ApiException::param('文件分类已停用：' . $category);
+        }
 
-        if (!in_array($ext, $config['ext'], true)) {
-            throw ApiException::param(sprintf('%s仅支持：%s', $config['label'], implode('、', $config['ext'])));
+        if (!in_array($ext, $config['formats'], true)) {
+            throw ApiException::param(sprintf('%s仅支持：%s', $config['label'], implode('、', $config['formats'])));
         }
 
         $mime = $this->normalizeMime((string) $file->getMime());
-        if (!in_array($mime, $config['mime'], true)) {
+        $expectedMime = SystemSettingsService::mimeForExt($category, $ext);
+        if ($expectedMime === '' || $mime !== $expectedMime) {
             throw ApiException::param('文件类型与扩展名不匹配：' . ($mime !== '' ? $mime : '未知类型'));
         }
 
+        $maxSize = min((int) $config['max_size'], (int) $global['max_file_size_mb'] * 1048576);
         $size = (int) $file->getSize();
-        if ($size <= 0 || $size > $config['max_size']) {
-            throw ApiException::param(sprintf('文件大小需在 1B 到 %s 之间', $this->humanSize($config['max_size'])));
+        if ($size <= 0 || $size > $maxSize) {
+            throw ApiException::param(sprintf('文件大小需在 1B 到 %s 之间', $this->humanSize($maxSize)));
         }
 
         $hash = md5_file($file->getRealPath());
@@ -119,9 +118,11 @@ class FileService extends ContentService
             throw ApiException::param('无法读取文件内容');
         }
 
-        $existing = Db::name($this->table)->where('hash', $hash)->whereNull('deleted_at')->find();
-        if ($existing) {
-            return $existing->toArray();
+        if ($global['hash_dedupe']) {
+            $existing = Db::name($this->table)->where('hash', $hash)->whereNull('deleted_at')->find();
+            if ($existing) {
+                return $existing->toArray();
+            }
         }
 
         $date = date('Ymd');
@@ -197,17 +198,20 @@ class FileService extends ContentService
 
     private function resolveCategory(string $category, string $ext): string
     {
+        $options = SystemSettingsService::categoryOptions();
         $category = trim($category);
         if ($category !== '') {
-            if (!isset(self::CATEGORIES[$category])) {
-                throw ApiException::param('未知的文件分类：' . $category);
+            foreach ($options as $option) {
+                if ($option['value'] === $category) {
+                    return $category;
+                }
             }
-            return $category;
+            throw ApiException::param('文件分类不存在或已停用：' . $category);
         }
 
-        foreach (self::CATEGORIES as $value => $config) {
-            if (in_array($ext, $config['ext'], true)) {
-                return $value;
+        foreach ($options as $option) {
+            if (in_array($ext, $option['formats'], true)) {
+                return $option['value'];
             }
         }
 

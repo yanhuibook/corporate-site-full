@@ -1,5 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router';
-import { Odometer, Document, Files, FolderOpened, Goods, Picture, Tickets, Tools, User } from '@element-plus/icons-vue';
+import { Odometer, Document, Files, FolderOpened, Goods, Picture, Setting, Tickets, Tools, User } from '@element-plus/icons-vue';
 import { me } from './api/auth.api';
 import { setCsrfToken } from './utils/request';
 import { setCurrentAdmin } from './utils/admin';
@@ -22,6 +22,7 @@ const routes = [
       { path: 'cases', component: () => import('./views/cases/index.vue'), meta: { title: '案例管理', icon: Picture } },
       { path: 'files', component: () => import('./views/files/index.vue'), meta: { title: '文件管理', icon: FolderOpened } },
       { path: 'settings', component: () => import('./views/settings/index.vue'), meta: { title: '站点设置', icon: Tools } },
+      { path: 'system-settings', component: () => import('./views/system-settings/index.vue'), meta: { title: '系统设置', icon: Setting } },
       { path: 'users', component: () => import('./views/users/index.vue'), meta: { title: '用户管理', icon: User } },
       { path: 'logs', component: () => import('./views/logs/index.vue'), meta: { title: '日志管理', icon: Tickets } }
     ]

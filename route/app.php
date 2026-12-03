@@ -17,6 +17,7 @@ use app\controller\api\News as ApiNews;
 use app\controller\api\NewsCategory;
 use app\controller\api\Product as ApiProduct;
 use app\controller\api\Settings;
+use app\controller\api\SystemSettings;
 use app\controller\api\User as ApiUser;
 use app\middleware\AdminAuth;
 use think\facade\Route;
@@ -73,6 +74,10 @@ Route::group('api/admin', function () {
 
     Route::get('settings', [Settings::class, 'index']);
     Route::post('settings', [Settings::class, 'save']);
+
+    Route::get('system-settings', [SystemSettings::class, 'index']);
+    Route::get('system-settings/upload', [SystemSettings::class, 'upload']);
+    Route::post('system-settings', [SystemSettings::class, 'save']);
 
     Route::get('users', [ApiUser::class, 'index']);
     Route::get('roles', [ApiUser::class, 'roles']);

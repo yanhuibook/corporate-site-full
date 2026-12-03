@@ -2,7 +2,7 @@
   <PageContainer title="文件管理" description="统一管理文章正文图片、封面图、视频、音频和文档">
     <template #search>
       <el-select v-model="filters.category" class="ctrl" placeholder="全部分类" clearable @change="search">
-        <el-option v-for="item in FILE_CATEGORY_OPTIONS" :key="item.value" :label="item.label" :value="item.value" />
+        <el-option v-for="item in categoryOptions" :key="item.value" :label="item.label" :value="item.value" />
       </el-select>
       <el-input v-model="filters.keyword" class="ctrl" placeholder="搜索文件名" clearable @keyup.enter="search" />
       <el-button @click="search">查询</el-button>
@@ -11,13 +11,13 @@
 
     <template #toolbar>
       <el-radio-group v-model="uploadCategory">
-        <el-radio-button v-for="item in FILE_CATEGORY_OPTIONS" :key="item.value" :value="item.value">{{ item.label }}</el-radio-button>
+        <el-radio-button v-for="item in categoryOptions" :key="item.value" :value="item.value">{{ item.label }}</el-radio-button>
       </el-radio-group>
       <el-upload
         ref="uploadRef"
         :auto-upload="false"
         :show-file-list="false"
-        :accept="acceptForCategory(uploadCategory)"
+        :accept="currentAccept"
         :on-change="handleFileChange"
       >
         <template #trigger><el-button type="primary">选择文件</el-button></template>
@@ -69,24 +69,44 @@
 </template>
 
 <script setup>
-import { reactive, ref } from 'vue';
+import { computed, onMounted, reactive, ref } from 'vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import PageContainer from '../../components/PageContainer.vue';
 import PaginationBar from '../../components/PaginationBar.vue';
 import { useTable } from '../../composables/useTable';
-import { deleteFile, listFiles, uploadFile } from '../../api/file.api';
-import { acceptForCategory, fileCategoryLabel, FILE_CATEGORY_OPTIONS, formatFileSize } from '../../utils/files';
+import { deleteFile, listFileCategories, listFiles, uploadFile } from '../../api/file.api';
+import { fileCategoryLabel, FILE_CATEGORY_OPTIONS, formatFileSize } from '../../utils/files';
 import { formatDateTime } from '../../utils/datetime';
 
 const filters = reactive({ category: '', keyword: '' });
 const { list, total, page, pageSize, loading, load, setPageSize } = useTable((params) => listFiles({ ...params, ...filters }), 12);
 
+const categoryOptions = ref(FILE_CATEGORY_OPTIONS);
 const uploadCategory = ref('image');
 const pending = ref(null);
 const uploading = ref(false);
 const uploadRef = ref(null);
 const previewVisible = ref(false);
 const preview = ref(null);
+const currentAccept = computed(() => {
+  const current = categoryOptions.value.find((item) => item.value === uploadCategory.value);
+  return current?.accept || '*/*';
+});
+
+onMounted(async () => {
+  try {
+    const res = await listFileCategories();
+    const categories = res.data?.['list'] || [];
+    if (categories.length) {
+      categoryOptions.value = categories;
+      if (!categories.some((item) => item.value === uploadCategory.value)) {
+        uploadCategory.value = categories[0].value;
+      }
+    }
+  } catch (e) {
+    categoryOptions.value = FILE_CATEGORY_OPTIONS;
+  }
+});
 
 function categoryLabel(value) {
   return fileCategoryLabel(value);
