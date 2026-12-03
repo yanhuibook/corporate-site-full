@@ -18,16 +18,18 @@
       <el-button type="primary" :disabled="!pending" :loading="uploading" @click="uploadPending">上传</el-button>
     </div>
 
-    <el-table :data="rows" v-loading="loading" height="360" border highlight-current-row @current-change="selected = $event">
+    <el-table :data="rows" v-loading="loading" height="360" border :row-class-name="rowClassName" @row-click="chooseRow">
       <el-table-column width="52">
         <template #default="{ row }">
-          <el-radio :model-value="selected && selected.id === row.id" />
+          <span class="picker-check" :class="{ 'is-selected': isSelected(row) }">
+            <span v-if="isSelected(row)" class="picker-check-mark">✓</span>
+          </span>
         </template>
       </el-table-column>
       <el-table-column label="预览" width="86">
         <template #default="{ row }">
-          <img v-if="row.category === 'image'" class="picker-thumb" :src="row.url" alt="" />
-          <span v-else class="picker-file-type">{{ String(row.ext || 'file').toUpperCase() }}</span>
+          <img v-if="row.category === 'image'" class="picker-thumb" :class="{ 'is-selected': isSelected(row) }" :src="row.url" alt="" />
+          <span v-else class="picker-file-type" :class="{ 'is-selected': isSelected(row) }">{{ String(row.ext || 'file').toUpperCase() }}</span>
         </template>
       </el-table-column>
       <el-table-column prop="original_name" label="文件名" min-width="180" show-overflow-tooltip />
@@ -80,6 +82,18 @@ const availableCategories = computed(() => {
   return FILE_CATEGORY_OPTIONS.filter((item) => props.categories.includes(item.value));
 });
 const currentAccept = computed(() => acceptForCategory(category.value));
+
+function isSelected(row) {
+  return Boolean(selected.value && row && selected.value.id === row.id);
+}
+
+function chooseRow(row) {
+  selected.value = row;
+}
+
+function rowClassName({ row }) {
+  return isSelected(row) ? 'picker-selected-row' : '';
+}
 
 function open(preferred = '') {
   const wanted = String(preferred || '');
@@ -151,8 +165,14 @@ defineExpose({ open });
 <style scoped>
 .picker-toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
 .picker-search { width: 220px; }
-.picker-thumb { width: 52px; height: 42px; object-fit: cover; border-radius: 4px; }
-.picker-file-type { font-size: 12px; color: var(--el-text-color-secondary); }
+.picker-check { width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--border-color); border-radius: 50%; color: #fff; }
+.picker-check.is-selected { background: var(--el-color-primary); border-color: var(--el-color-primary); }
+.picker-check-mark { font-size: 12px; line-height: 1; }
+.picker-thumb { width: 52px; height: 42px; object-fit: cover; border: 2px solid transparent; border-radius: 4px; }
+.picker-thumb.is-selected { border-color: var(--el-color-primary); box-shadow: 0 0 0 2px var(--el-color-primary-light-8); }
+.picker-file-type { display: inline-flex; align-items: center; justify-content: center; min-width: 52px; height: 42px; border: 1px solid transparent; border-radius: 4px; font-size: 12px; color: var(--el-text-color-secondary); }
+.picker-file-type.is-selected { border-color: var(--el-color-primary); color: var(--el-color-primary); background: var(--el-color-primary-light-9); }
 .picker-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .picker-actions { display: flex; gap: 8px; }
+:deep(.picker-selected-row) > td.el-table__cell { background: var(--el-table-row-hover-bg-color) !important; }
 </style>

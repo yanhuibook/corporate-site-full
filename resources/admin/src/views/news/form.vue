@@ -17,17 +17,19 @@
           <img v-if="form.cover_image" class="cover-preview" :src="form.cover_image" alt="封面预览" />
           <div v-else class="cover-placeholder">未选择封面</div>
           <div class="cover-actions">
-            <el-button @click="coverPicker.open('image')">从文件管理选择</el-button>
-            <el-button @click="triggerCoverUpload">本地上传</el-button>
-            <input ref="coverInput" type="file" accept="image/*" hidden @change="uploadCover" />
-            <el-input v-model="form.cover_image" readonly placeholder="请先选择或上传封面图" />
+            <div class="cover-buttons">
+              <el-button @click="coverPicker.open('image')">从文件管理选择</el-button>
+              <el-button @click="triggerCoverUpload">本地上传</el-button>
+              <input ref="coverInput" type="file" accept="image/*" hidden @change="uploadCover" />
+            </div>
+            <el-input class="cover-url" v-model="form.cover_image" readonly placeholder="请先选择或上传封面图" />
           </div>
         </div>
       </el-form-item>
       <el-form-item label="状态">
-        <el-select v-model="form.status" class="ctrl wide">
-          <el-option v-for="opt in statusOptions('news')" :key="opt.value" :label="opt.label" :value="opt.value" />
-        </el-select>
+        <el-radio-group v-model="form.status" class="status-radios">
+          <el-radio v-for="opt in statusOptions('news')" :key="opt.value" :value="opt.value">{{ opt.label }}</el-radio>
+        </el-radio-group>
       </el-form-item>
       <el-form-item label="内容" class="editor-item">
         <RichTextEditor v-model="form.content" />
@@ -121,9 +123,13 @@ async function save() {
 <style scoped>
 .editor-item :deep(.el-form-item__content) { min-width: 0; }
 .form-narrow { max-width: none; }
-.cover-field { display: flex; align-items: flex-start; gap: 12px; width: 100%; }
+.cover-field { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 12px; width: 100%; align-items: start; }
 .cover-preview { width: 120px; height: 80px; object-fit: cover; border: 1px solid var(--border-color); border-radius: 6px; }
 .cover-placeholder { width: 120px; height: 80px; display: flex; align-items: center; justify-content: center; border: 1px dashed var(--border-color); border-radius: 6px; color: var(--el-text-color-secondary); font-size: 12px; }
-.cover-actions { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
-.cover-actions :deep(.el-input) { width: 100%; }
+.cover-actions { min-width: 0; display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border: 1px solid var(--border-color); border-radius: var(--ctrl-radius); background: var(--el-fill-color-lighter); }
+.cover-buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+.cover-buttons .el-button { margin-left: 0; }
+.cover-url :deep(.el-input__wrapper) { background: var(--el-fill-color-blank); }
+.status-radios { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.status-radios :deep(.el-radio) { margin-right: 0; }
 </style>
