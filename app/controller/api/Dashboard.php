@@ -6,9 +6,10 @@ namespace app\controller\api;
 use app\model\News;
 use app\model\Product;
 use app\model\CaseStudy;
+use app\service\SystemInfoService;
 
 /**
- * 后台仪表盘：聚合计数
+ * 后台仪表盘：内容概览 + 系统状态
  */
 class Dashboard extends \app\BaseController
 {
@@ -18,6 +19,7 @@ class Dashboard extends \app\BaseController
             'news' => News::count(),
             'products' => Product::count(),
             'cases' => CaseStudy::count(),
+            'system' => SystemInfoService::detect(),
         ]);
     }
 }
