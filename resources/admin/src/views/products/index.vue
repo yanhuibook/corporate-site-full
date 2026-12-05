@@ -1,10 +1,17 @@
 <template>
   <PageContainer title="产品管理" description="管理上架产品">
+    <template #search>
+      <el-select v-model="filters.category_id" class="ctrl" placeholder="全部分类" clearable @change="search">
+        <el-option v-for="item in categoryOptions" :key="item.id" :label="item.name" :value="Number(item.id)" />
+      </el-select>
+      <el-input v-model="filters.keyword" class="ctrl" placeholder="搜索产品名称" clearable @keyup.enter="search" />
+      <el-button @click="search">查询</el-button>
+    </template>
     <template #toolbar><el-button type="primary" @click="openCreate">新增产品</el-button></template>
     <el-table :data="list" v-loading="loading" border>
       <el-table-column prop="id" label="ID" width="80" />
       <el-table-column prop="name" label="产品名称" />
-      <el-table-column prop="category" label="分类" />
+      <el-table-column prop="category_name" label="分类" />
       <el-table-column label="状态" width="100"><template #default="{ row }"><StatusTag kind="product" :value="row.status" /></template></el-table-column>
       <el-table-column label="时间" width="180"><template #default="{ row }">{{ formatDateTime(row.published_at || row.created_at) }}</template></el-table-column>
       <el-table-column label="操作" width="140">
@@ -19,6 +26,7 @@
 </template>
 
 <script setup>
+import { onMounted, reactive, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import PageContainer from '../../components/PageContainer.vue';
@@ -27,9 +35,17 @@ import StatusTag from '../../components/StatusTag.vue';
 import { useTable } from '../../composables/useTable';
 import { formatDateTime } from '../../utils/datetime';
 import { listProducts, deleteProduct } from '../../api/product.api';
+import { productCategoryOptions } from '../../api/product-category.api';
 
 const router = useRouter();
-const { list, total, page, pageSize, loading, load, setPageSize } = useTable((params) => listProducts(params), 10);
+const filters = reactive({ category_id: '', keyword: '' });
+const categoryOptions = ref([]);
+const { list, total, page, pageSize, loading, load, setPageSize } = useTable((params) => listProducts({ ...params, ...filters }), 10);
+
+function search() { load(1); }
+onMounted(async () => {
+  categoryOptions.value = await productCategoryOptions();
+});
 
 function openCreate() {
   router.push('/admin/products/create');

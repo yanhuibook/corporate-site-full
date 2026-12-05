@@ -30,10 +30,24 @@ CREATE TABLE IF NOT EXISTS `yc_news` (
   KEY `idx_news_status_published` (`status`, `published_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS `yc_product_categories` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `name` VARCHAR(100) NOT NULL,
+  `sort` INT NOT NULL DEFAULT 0,
+  `status` VARCHAR(20) NOT NULL DEFAULT 'enabled',
+  `created_at` DATETIME DEFAULT NULL,
+  `updated_at` DATETIME DEFAULT NULL,
+  `deleted_at` DATETIME DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_product_category_name` (`name`, `deleted_at`),
+  KEY `idx_product_category_status` (`status`, `sort`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS `yc_products` (
   `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `name` VARCHAR(200) NOT NULL,
   `category` VARCHAR(50) DEFAULT NULL,
+  `category_id` BIGINT UNSIGNED NOT NULL DEFAULT 0,
   `summary` VARCHAR(500) DEFAULT NULL,
   `content` TEXT,
   `cover_image` VARCHAR(255) DEFAULT NULL,
@@ -44,6 +58,7 @@ CREATE TABLE IF NOT EXISTS `yc_products` (
   `updated_at` DATETIME DEFAULT NULL,
   `deleted_at` DATETIME DEFAULT NULL,
   PRIMARY KEY (`id`),
+  KEY `idx_products_category` (`category_id`),
   KEY `idx_products_status` (`status`),
   KEY `idx_products_featured` (`featured`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

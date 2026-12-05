@@ -4,6 +4,7 @@ const ICONS = {
   dashboard: Odometer,
   news: Document,
   categories: Files,
+  'product-categories': Files,
   products: Goods,
   cases: Picture,
   files: FolderOpened,

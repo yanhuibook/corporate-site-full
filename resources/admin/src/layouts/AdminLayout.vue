@@ -6,10 +6,21 @@
         <span class="admin-logo__text">企业官网后台</span>
       </div>
       <el-menu class="admin-menu" :default-active="route.path" router>
-        <el-menu-item v-for="item in menuRoutes" :key="item.path" :index="item.fullPath">
-          <el-icon><component :is="resolveMenuIcon(item)" /></el-icon>
-          <span>{{ item.meta.title }}</span>
-        </el-menu-item>
+        <template v-for="item in menuRoutes" :key="item.path">
+          <el-sub-menu v-if="item.children && item.children.length" :index="item.fullPath">
+            <template #title>
+              <el-icon><component :is="resolveMenuIcon(item)" /></el-icon>
+              <span>{{ item.meta.title }}</span>
+            </template>
+            <el-menu-item v-for="child in item.children" :key="child.path" :index="child.fullPath">
+              <span>{{ child.meta.title }}</span>
+            </el-menu-item>
+          </el-sub-menu>
+          <el-menu-item v-else :index="item.fullPath">
+            <el-icon><component :is="resolveMenuIcon(item)" /></el-icon>
+            <span>{{ item.meta.title }}</span>
+          </el-menu-item>
+        </template>
       </el-menu>
     </el-aside>
 
@@ -32,6 +43,7 @@
 <script setup>
 import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import { Files } from '@element-plus/icons-vue';
 import { logout as logoutApi } from '../api/auth.api';
 import { clearCurrentAdmin, currentAdmin } from '../utils/admin';
 import { resolveMenuIcon } from '../utils/menuIcons';
@@ -39,12 +51,29 @@ import { resolveMenuIcon } from '../utils/menuIcons';
 const route = useRoute();
 const router = useRouter();
 
-const menuRoutes = computed(() =>
-  router.options.routes
+const menuRoutes = computed(() => {
+  const children = router.options.routes
     .find((r) => r.path === '/admin')
-    .children.filter((c) => c.meta?.title && !c.meta?.hidden)
-    .map((c) => ({ ...c, fullPath: '/admin/' + c.path }))
-);
+    .children.filter((c) => c.meta?.title && !c.meta?.hidden);
+  const groups = new Map();
+  const result = [];
+  for (const child of children) {
+    const fullPath = '/admin/' + child.path;
+    const group = child.meta?.group;
+    if (!group) {
+      result.push({ ...child, fullPath });
+      continue;
+    }
+    if (!groups.has(group)) {
+      const path = group === '内容管理' ? 'content' : group;
+      const groupRoute = { path, meta: { title: group, icon: Files }, fullPath: '/admin/' + path, children: [] };
+      groups.set(group, groupRoute);
+      result.push(groupRoute);
+    }
+    groups.get(group).children.push({ ...child, fullPath });
+  }
+  return result;
+});
 
 async function logout() {
   try {

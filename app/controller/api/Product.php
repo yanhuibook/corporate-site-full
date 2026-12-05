@@ -3,9 +3,11 @@ declare(strict_types=1);
 
 namespace app\controller\api;
 
+use app\exception\ApiException;
 use app\service\OperationLogger;
 use app\service\ProductService;
 use app\validate\ProductValidate;
+use think\facade\Db;
 
 class Product extends \app\BaseController
 {
@@ -62,10 +64,22 @@ class Product extends \app\BaseController
     private function payload(array $data, $currentPublishedAt = null): array
     {
         $status = (string) ($data['status'] ?? 'on_sale');
+        $categoryId = (int) ($data['category_id'] ?? 0);
+        $categoryName = '';
+        if ($categoryId > 0) {
+            $categoryName = (string) Db::name('product_categories')
+                ->where('id', $categoryId)
+                ->whereNull('deleted_at')
+                ->value('name');
+        }
+        if ($categoryName === '') {
+            throw ApiException::param('请选择有效的产品分类');
+        }
 
         return [
             'name'         => (string) ($data['name'] ?? ''),
-            'category'     => (string) ($data['category'] ?? ''),
+            'category_id'  => $categoryId,
+            'category'     => $categoryName,
             'summary'      => (string) ($data['summary'] ?? ''),
             'cover_image'  => (string) ($data['cover_image'] ?? ''),
             'content'      => (string) ($data['content'] ?? ''),

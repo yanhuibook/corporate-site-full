@@ -6,7 +6,11 @@
     </template>
     <el-form :model="form" label-width="100px" class="form-narrow">
       <el-form-item label="名称"><el-input v-model="form.name" maxlength="200" show-word-limit /></el-form-item>
-      <el-form-item label="分类"><el-input v-model="form.category" maxlength="50" /></el-form-item>
+      <el-form-item label="分类">
+        <el-select v-model="form.category_id" class="ctrl" placeholder="请选择产品分类" filterable>
+          <el-option v-for="item in categoryOptions" :key="item.id" :label="item.name" :value="Number(item.id)" />
+        </el-select>
+      </el-form-item>
       <el-form-item label="摘要"><el-input v-model="form.summary" type="textarea" :rows="3" maxlength="500" show-word-limit /></el-form-item>
       <el-form-item label="封面图">
         <div class="cover-field">
@@ -45,6 +49,7 @@ import RichTextEditor from '../../components/RichTextEditor.vue';
 import FilePicker from '../../components/FilePicker.vue';
 import { statusOptions } from '../../utils/status';
 import { getProduct, createProduct, updateProduct } from '../../api/product.api';
+import { productCategoryOptions } from '../../api/product-category.api';
 import { uploadFile } from '../../api/file.api';
 
 const route = useRoute();
@@ -52,16 +57,19 @@ const router = useRouter();
 const id = computed(() => Number(route.params.id || 0));
 const isEdit = computed(() => id.value > 0);
 const saving = ref(false);
-const form = reactive({ name: '', category: '', summary: '', cover_image: '', status: 'on_sale', featured: 0, content: '' });
+const categoryOptions = ref([]);
+const form = reactive({ name: '', category_id: 0, category: '', summary: '', cover_image: '', status: 'on_sale', featured: 0, content: '' });
 const coverPicker = ref(null);
 const coverInput = ref(null);
 
 onMounted(async () => {
+  categoryOptions.value = await productCategoryOptions();
   if (!isEdit.value) return;
   const res = await getProduct(id.value);
   const row = res.data || {};
   Object.assign(form, {
     name: row.name || '',
+    category_id: Number(row.category_id) || 0,
     category: row.category || '',
     summary: row.summary || '',
     cover_image: row.cover_image || '',
@@ -96,6 +104,10 @@ async function uploadCover(event) {
 async function save() {
   if (!form.name) {
     ElMessage.warning('请填写名称');
+    return;
+  }
+  if (!form.category_id) {
+    ElMessage.warning('请选择产品分类');
     return;
   }
   saving.value = true;

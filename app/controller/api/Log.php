@@ -48,7 +48,7 @@ class Log extends BaseController
         $data = $this->paginate($query, 10);
         foreach ($data['list'] as &$row) {
             $detail = json_decode((string) ($row['detail'] ?? ''), true);
-            $row['detail_text'] = is_array($detail) ? implode('，', array_map('strval', array_values($detail))) : (string) ($row['detail'] ?? '');
+            $row['detail_text'] = is_array($detail) ? json_encode($detail, JSON_UNESCAPED_UNICODE) : (string) ($row['detail'] ?? '');
         }
         unset($row);
 

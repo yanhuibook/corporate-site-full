@@ -6,6 +6,7 @@ namespace app\controller\api;
 use app\service\OperationLogger;
 use app\service\SystemSettingsService;
 use app\validate\SystemSettingsValidate;
+use think\Request;
 
 class SystemSettings extends \app\BaseController
 {
@@ -22,10 +23,12 @@ class SystemSettings extends \app\BaseController
     public function save()
     {
         $before = SystemSettingsService::all();
-        $payload = (new SystemSettingsValidate())->forSave(request()->param());
+        /** @var Request $request */
+        $request = request();
+        $payload = (new SystemSettingsValidate())->forSave($request->param());
         $settings = SystemSettingsService::save($payload);
         if (!empty($before[SystemSettingsService::KEY_MAINTENANCE]['log_settings_changes'])) {
-            OperationLogger::log(request(), 'system_settings.update', 'settings', 0, ['keys' => array_keys($payload)]);
+            OperationLogger::log($request, 'system_settings.update', 'settings', 0, ['keys' => array_keys($payload)]);
         }
 
         return $this->success($settings, '已保存');
