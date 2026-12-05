@@ -20,3 +20,19 @@ export function formatFileSize(bytes) {
   if (size < 1024 * 1024) return (size / 1024).toFixed(1) + ' KB';
   return (size / 1024 / 1024).toFixed(1) + ' MB';
 }
+
+export function validateUploadFile(file, config, label) {
+  if (!file) return '请先选择文件';
+  const formats = Array.isArray(config?.formats) && config.formats.length
+    ? config.formats
+    : (Array.isArray(config?.ext) ? config.ext : []);
+  const ext = String(file.name || '').split('.').pop().toLowerCase();
+  if (formats.length && !formats.includes(ext)) {
+    return (label || '文件') + '仅支持：' + formats.join('、');
+  }
+  const maxMb = Number(config?.max_size_mb || 0);
+  if (maxMb > 0 && Number(file.size || 0) > maxMb * 1024 * 1024) {
+    return (label || '文件') + '不能超过 ' + maxMb + ' MB（当前 ' + formatFileSize(file.size) + '）';
+  }
+  return '';
+}

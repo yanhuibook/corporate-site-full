@@ -10,7 +10,7 @@
     </template>
 
     <template #toolbar>
-      <el-radio-group v-model="uploadCategory">
+      <el-radio-group v-model="uploadCategory" @change="onUploadCategoryChange">
         <el-radio-button v-for="item in categoryOptions" :key="item.value" :value="item.value">{{ item.label }}</el-radio-button>
       </el-radio-group>
       <el-upload
@@ -22,7 +22,12 @@
       >
         <template #trigger><el-button type="primary">选择文件</el-button></template>
       </el-upload>
-      <el-button type="success" :disabled="!pending" :loading="uploading" @click="uploadPending">上传到{{ categoryLabel(uploadCategory) }}</el-button>
+      <el-button type="success" :disabled="!pending || !!pendingError" :loading="uploading" @click="uploadPending">上传到{{ categoryLabel(uploadCategory) }}</el-button>
+      <div v-if="pending" class="upload-pending">
+        <span class="upload-pending__name">{{ pending.name }}</span>
+        <span class="upload-pending__size">{{ formatFileSize(pending.size) }} / 上限 {{ currentMaxSizeMb }} MB</span>
+        <el-button link type="danger" @click="clearPending">移除</el-button>
+      </div>
     </template>
 
     <el-table :data="list" v-loading="loading" border>
@@ -75,7 +80,7 @@ import PageContainer from '../../components/PageContainer.vue';
 import PaginationBar from '../../components/PaginationBar.vue';
 import { useTable } from '../../composables/useTable';
 import { deleteFile, listFileCategories, listFiles, uploadFile } from '../../api/file.api';
-import { fileCategoryLabel, FILE_CATEGORY_OPTIONS, formatFileSize } from '../../utils/files';
+import { fileCategoryLabel, FILE_CATEGORY_OPTIONS, formatFileSize, validateUploadFile } from '../../utils/files';
 import { formatDateTime } from '../../utils/datetime';
 
 const filters = reactive({ category: '', keyword: '' });
@@ -84,14 +89,14 @@ const { list, total, page, pageSize, loading, load, setPageSize } = useTable((pa
 const categoryOptions = ref(FILE_CATEGORY_OPTIONS);
 const uploadCategory = ref('image');
 const pending = ref(null);
+const pendingError = ref('');
 const uploading = ref(false);
 const uploadRef = ref(null);
 const previewVisible = ref(false);
 const preview = ref(null);
-const currentAccept = computed(() => {
-  const current = categoryOptions.value.find((item) => item.value === uploadCategory.value);
-  return current?.accept || '*/*';
-});
+const currentConfig = computed(() => categoryOptions.value.find((item) => item.value === uploadCategory.value) || null);
+const currentAccept = computed(() => currentConfig.value?.accept || '*/*');
+const currentMaxSizeMb = computed(() => currentConfig.value?.max_size_mb || '—');
 
 onMounted(async () => {
   try {
@@ -123,13 +128,35 @@ function reset() {
   search();
 }
 
-function handleFileChange(file) {
-  pending.value = file.raw || null;
+function clearPending() {
+  pending.value = null;
+  pendingError.value = '';
+  if (uploadRef.value) uploadRef.value.clearFiles();
+}
+
+function onUploadCategoryChange() {
+  clearPending();
+  search();
+}
+
+function handleFileChange(item) {
+  const file = item.raw || null;
+  if (!file) return;
+  const message = validateUploadFile(file, currentConfig.value, currentConfig.value?.label);
+  if (message) {
+    ElMessage.warning(message);
+    pending.value = null;
+    pendingError.value = message;
+    if (uploadRef.value) uploadRef.value.clearFiles();
+    return;
+  }
+  pending.value = file;
+  pendingError.value = '';
 }
 
 async function uploadPending() {
-  if (!pending.value) {
-    ElMessage.warning('请先选择文件');
+  if (!pending.value || pendingError.value) {
+    ElMessage.warning(pendingError.value || '请先选择文件');
     return;
   }
   uploading.value = true;
@@ -137,6 +164,7 @@ async function uploadPending() {
     await uploadFile(pending.value, uploadCategory.value);
     ElMessage.success('上传成功');
     pending.value = null;
+    pendingError.value = '';
     if (uploadRef.value) uploadRef.value.clearFiles();
     await search();
   } catch (e) {
@@ -175,6 +203,9 @@ async function remove(row) {
 <style scoped>
 .file-thumb { width: 54px; height: 42px; object-fit: cover; border-radius: 4px; }
 .file-kind { font-size: 12px; color: var(--el-text-color-secondary); }
+.upload-pending { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border: 1px solid var(--el-border-color-light); border-radius: var(--card-radius); background: var(--el-fill-color-lighter); }
+.upload-pending__name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.upload-pending__size { color: var(--el-text-color-secondary); font-size: 12px; }
 .file-url { color: var(--el-text-color-secondary); }
 .preview-body { display: flex; flex-direction: column; gap: 12px; }
 .preview-image { max-width: 100%; max-height: 520px; object-fit: contain; }

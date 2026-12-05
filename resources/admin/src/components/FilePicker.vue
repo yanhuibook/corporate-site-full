@@ -1,7 +1,7 @@
 <template>
   <el-dialog v-model="visible" :title="title" width="920px" top="6vh">
     <div class="picker-toolbar">
-      <el-radio-group v-model="category" @change="load(1)">
+      <el-radio-group v-model="category" @change="onCategoryChange">
         <el-radio-button v-for="item in availableCategories" :key="item.value" :value="item.value">{{ item.label }}</el-radio-button>
       </el-radio-group>
       <el-input v-model="keyword" class="picker-search" placeholder="搜索文件名" clearable @keyup.enter="load(1)" />
@@ -15,7 +15,12 @@
       >
         <template #trigger><el-button>选择本地文件</el-button></template>
       </el-upload>
-      <el-button type="primary" :disabled="!pending" :loading="uploading" @click="uploadPending">上传</el-button>
+      <el-button v-if="pending" type="primary" :disabled="!pending || !!pendingError" :loading="uploading" @click="uploadPending">上传</el-button>
+    </div>
+    <div v-if="pending" class="upload-pending">
+      <span class="upload-pending__name">{{ pending.name }}</span>
+      <span class="upload-pending__size">{{ formatFileSize(pending.size) }} / 上限 {{ currentMaxSizeMb }} MB</span>
+      <el-button link type="danger" @click="clearPending">移除</el-button>
     </div>
 
     <el-table :data="rows" v-loading="loading" height="360" border :row-class-name="rowClassName" @row-click="chooseRow">
@@ -55,7 +60,7 @@ import { computed, ref } from 'vue';
 import { ElMessage } from 'element-plus';
 import PaginationBar from './PaginationBar.vue';
 import { listFileCategories, listFiles, uploadFile } from '../api/file.api';
-import { acceptForCategory, fileCategoryLabel, FILE_CATEGORY_OPTIONS, formatFileSize } from '../utils/files';
+import { acceptForCategory, fileCategoryLabel, FILE_CATEGORY_OPTIONS, formatFileSize, validateUploadFile } from '../utils/files';
 import { formatDateTime } from '../utils/datetime';
 
 const props = defineProps({
@@ -75,6 +80,7 @@ const loading = ref(false);
 const uploading = ref(false);
 const selected = ref(null);
 const pending = ref(null);
+const pendingError = ref('');
 const uploadRef = ref(null);
 const categoryOptions = ref(FILE_CATEGORY_OPTIONS);
 
@@ -83,10 +89,9 @@ const availableCategories = computed(() => {
   if (!props.categories || props.categories.length === 0) return options;
   return options.filter((item) => props.categories.includes(item.value));
 });
-const currentAccept = computed(() => {
-  const current = availableCategories.value.find((item) => item.value === category.value);
-  return current?.accept || acceptForCategory(category.value);
-});
+const currentConfig = computed(() => availableCategories.value.find((item) => item.value === category.value) || null);
+const currentAccept = computed(() => currentConfig.value?.accept || acceptForCategory(category.value));
+const currentMaxSizeMb = computed(() => currentConfig.value?.max_size_mb || '—');
 
 function isSelected(row) {
   return Boolean(selected.value && row && selected.value.id === row.id);
@@ -119,6 +124,7 @@ async function open(preferred = '') {
   keyword.value = '';
   selected.value = null;
   pending.value = null;
+  pendingError.value = '';
   visible.value = true;
   load(1);
 }
@@ -142,13 +148,35 @@ function setPageSize(size) {
   load(1);
 }
 
+function clearPending() {
+  pending.value = null;
+  pendingError.value = '';
+  if (uploadRef.value) uploadRef.value.clearFiles();
+}
+
+function onCategoryChange() {
+  clearPending();
+  load(1);
+}
+
 function handleFileChange(uploadFileItem) {
-  pending.value = uploadFileItem.raw || null;
+  const file = uploadFileItem.raw || null;
+  if (!file) return;
+  const message = validateUploadFile(file, currentConfig.value, currentConfig.value?.label);
+  if (message) {
+    ElMessage.warning(message);
+    pending.value = null;
+    pendingError.value = message;
+    if (uploadRef.value) uploadRef.value.clearFiles();
+    return;
+  }
+  pending.value = file;
+  pendingError.value = '';
 }
 
 async function uploadPending() {
-  if (!pending.value) {
-    ElMessage.warning('请先选择本地文件');
+  if (!pending.value || pendingError.value) {
+    ElMessage.warning(pendingError.value || '请先选择本地文件');
     return;
   }
   uploading.value = true;
@@ -157,6 +185,7 @@ async function uploadPending() {
     selected.value = res.data || null;
     ElMessage.success('上传成功');
     pending.value = null;
+    pendingError.value = '';
     if (uploadRef.value) uploadRef.value.clearFiles();
     await load(1);
   } catch (e) {
@@ -180,6 +209,9 @@ defineExpose({ open });
 
 <style scoped>
 .picker-toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+.upload-pending { display: flex; align-items: center; gap: 12px; padding: 8px 12px; margin-bottom: 12px; border: 1px solid var(--el-border-color-light); border-radius: var(--card-radius); background: var(--el-fill-color-lighter); }
+.upload-pending__name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.upload-pending__size { color: var(--el-text-color-secondary); font-size: 12px; }
 .picker-search { width: 220px; }
 .picker-check { width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--border-color); border-radius: 50%; color: #fff; }
 .picker-check.is-selected { background: var(--el-color-primary); border-color: var(--el-color-primary); }

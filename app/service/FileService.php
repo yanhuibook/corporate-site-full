@@ -121,7 +121,7 @@ class FileService extends ContentService
         if ($global['hash_dedupe']) {
             $existing = Db::name($this->table)->where('hash', $hash)->whereNull('deleted_at')->find();
             if ($existing) {
-                return $existing->toArray();
+                return $existing;
             }
         }
 
