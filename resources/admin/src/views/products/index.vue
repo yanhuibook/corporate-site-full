@@ -2,7 +2,7 @@
   <PageContainer title="产品管理" description="管理上架产品">
     <template #search>
       <el-select v-model="filters.category_id" class="ctrl" placeholder="全部分类" clearable @change="search">
-        <el-option v-for="item in categoryOptions" :key="item.id" :label="item.name" :value="Number(item.id)" />
+        <el-option v-for="item in categoryOptions" :key="item.id" :label="item.path || item.name" :value="Number(item.id)" />
       </el-select>
       <el-input v-model="filters.keyword" class="ctrl" placeholder="搜索产品名称" clearable @keyup.enter="search" />
       <el-button @click="search">查询</el-button>

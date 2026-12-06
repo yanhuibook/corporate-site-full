@@ -14,7 +14,7 @@ app/                      ThinkPHP 应用
   middleware.php          全局中间件注册
 config/                   配置
   view.php                type=php（公开站不走 view()，由 PublicView 独立渲染）
-database/schema.sql       MySQL 建表脚本（6 表均含 deleted_at）
+database/schema.sql       MySQL 建表脚本（表均含 deleted_at；产品分类树字段见 007 迁移）
 public/                   公开站入口与静态资源
   static/site.css         公开站样式（骨架注入）
   favicon.svg             站点图标
@@ -104,6 +104,14 @@ view/                     公开站 Think 模板（{extend}/{block}/{volist}）
    公开站：`http://127.0.0.1:8000/`
    后台：`http://127.0.0.1:8000/admin/`
 
+## 产品分类树（2026-12-06）
+
+- 产品分类最多三级，列表、编辑与产品表单显示完整路径；产品只挂启用叶子分类。
+- 分类表新增 `parent_id` / `level` / `path`，产品表新增 `category_id` / `ancestor_ids`；保存产品时同时写入分类名称、分类 id 与祖先链。
+- 父级选择排除自身和后代；删除仍有子分类的父级、删除仍被产品引用的叶子分类都会被拒绝。
+- 迁移文件为 `database/migrations/007_product_category_tree.sql`；已应用环境会记录在 `database/migrations/applied.log`，不要修改已应用的 `006_product_categories.sql`。
+- 新环境按正常安装流程执行 `php think migrate`，迁移完毕后重新登录后台查看“产品分类 / 产品管理”。
+
 ## 说明
 
 - 公开站只展示已发布新闻、在售产品、已发布案例。
@@ -111,5 +119,5 @@ view/                     公开站 Think 模板（{extend}/{block}/{volist}）
 - 状态变更请求需携带 CSRF token（请求头 `X-CSRF-Token`）。
 - 未提供自助注册。
 - 未包含锁文件、node_modules、vendor、构建产物或部署配置。
-- 未执行任何命令或连接数据库；以上步骤需在本地手动完成。
+- 本文只描述安装与使用；实际命令与数据库连接需在对应环境按上述步骤执行。本地验收时 007 迁移已应用，换环境请重新执行 `php think migrate`。
 - 若 ThinkPHP 8 的某些目录/API 约定与本文不一致，请以官方文档为准。

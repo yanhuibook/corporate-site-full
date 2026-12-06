@@ -5,17 +5,19 @@ namespace app\controller\api;
 
 use app\exception\ApiException;
 use app\service\OperationLogger;
+use app\service\ProductCategoryService;
 use app\service\ProductService;
 use app\validate\ProductValidate;
-use think\facade\Db;
 
 class Product extends \app\BaseController
 {
     private ProductService $service;
+    private ProductCategoryService $categoryService;
 
     public function __construct()
     {
         $this->service = new ProductService();
+        $this->categoryService = new ProductCategoryService();
     }
 
     public function index()
@@ -65,20 +67,20 @@ class Product extends \app\BaseController
     {
         $status = (string) ($data['status'] ?? 'on_sale');
         $categoryId = (int) ($data['category_id'] ?? 0);
-        $categoryName = '';
-        if ($categoryId > 0) {
-            $categoryName = (string) Db::name('product_categories')
-                ->where('id', $categoryId)
-                ->whereNull('deleted_at')
-                ->value('name');
+        if (!$this->categoryService->isSelectable($categoryId)) {
+            throw ApiException::param('请选择有效的叶子产品分类');
         }
+        $category = $this->categoryService->find($categoryId);
+        $categoryName = (string) ($category['name'] ?? '');
         if ($categoryName === '') {
-            throw ApiException::param('请选择有效的产品分类');
+            throw ApiException::param('请选择有效的叶子产品分类');
         }
+        $ancestorIds = $this->categoryService->ancestorIds($categoryId);
 
         return [
             'name'         => (string) ($data['name'] ?? ''),
             'category_id'  => $categoryId,
+            'ancestor_ids' => $ancestorIds,
             'category'     => $categoryName,
             'summary'      => (string) ($data['summary'] ?? ''),
             'cover_image'  => (string) ($data['cover_image'] ?? ''),

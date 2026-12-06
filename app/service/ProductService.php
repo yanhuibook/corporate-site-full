@@ -27,7 +27,14 @@ class ProductService extends ContentService
     {
         $result = parent::paginate($input);
         $ids = array_values(array_unique(array_filter(array_column($result['list'], 'category_id'))));
-        $names = $ids ? Db::name('product_categories')->whereIn('id', $ids)->column('name', 'id') : [];
+        $names = [];
+        if ($ids) {
+            $categories = Db::name('product_categories')->whereIn('id', $ids)->field('id, name, path')->select()->toArray();
+            foreach ($categories as $category) {
+                $path = trim((string) ($category['path'] ?? ''));
+                $names[(int) $category['id']] = $path !== '' ? $path : (string) ($category['name'] ?? '');
+            }
+        }
         foreach ($result['list'] as &$row) {
             $row['category_name'] = $names[$row['category_id']] ?? ($row['category'] ?? '');
         }

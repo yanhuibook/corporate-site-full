@@ -33,8 +33,9 @@ class ProductCategory extends \app\BaseController
         if ($this->service->existsName($data['name'])) {
             throw ApiException::param('分类名称已存在');
         }
+        $data = $this->service->buildSaveData($data);
         $id = $this->service->transaction(fn () => $this->service->create($data + ['created_at' => now(), 'updated_at' => now()]));
-        OperationLogger::log(request(), 'product_category.create', 'product_category', (int) $id, ['name' => $data['name']]);
+        OperationLogger::log(request(), 'product_category.create', 'product_category', (int) $id, ['name' => $data['name'], 'parent_id' => $data['parent_id']]);
 
         return $this->success(['id' => (int) $id]);
     }
@@ -46,8 +47,12 @@ class ProductCategory extends \app\BaseController
         if ($this->service->existsName($data['name'], $id)) {
             throw ApiException::param('分类名称已存在');
         }
-        $this->service->transaction(fn () => $this->service->update($id, $data + ['updated_at' => now()]));
-        OperationLogger::log(request(), 'product_category.update', 'product_category', $id, ['name' => $data['name']]);
+        $data = $this->service->buildSaveData($data, $id);
+        $this->service->transaction(function () use ($id, $data): void {
+            $this->service->update($id, $data + ['updated_at' => now()]);
+            $this->service->refreshDescendants($id);
+        });
+        OperationLogger::log(request(), 'product_category.update', 'product_category', $id, ['name' => $data['name'], 'parent_id' => $data['parent_id']]);
 
         return $this->success(null, 'ok');
     }
@@ -55,6 +60,9 @@ class ProductCategory extends \app\BaseController
     public function delete($id)
     {
         $id = (int) $id;
+        if ($this->service->childrenCount($id) > 0) {
+            throw ApiException::param('该分类下还有子分类，不能删除');
+        }
         if ($this->service->referencedCount($id) > 0) {
             throw ApiException::param('该分类下还有产品，不能删除');
         }

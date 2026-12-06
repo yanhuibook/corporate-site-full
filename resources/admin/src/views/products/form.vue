@@ -8,7 +8,7 @@
       <el-form-item label="名称"><el-input v-model="form.name" maxlength="200" show-word-limit /></el-form-item>
       <el-form-item label="分类">
         <el-select v-model="form.category_id" class="ctrl" placeholder="请选择产品分类" filterable>
-          <el-option v-for="item in categoryOptions" :key="item.id" :label="item.name" :value="Number(item.id)" />
+          <el-option v-for="item in categoryOptions" :key="item.id" :label="item.path || item.name" :value="Number(item.id)" />
         </el-select>
       </el-form-item>
       <el-form-item label="摘要"><el-input v-model="form.summary" type="textarea" :rows="3" maxlength="500" show-word-limit /></el-form-item>

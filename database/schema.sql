@@ -32,6 +32,9 @@ CREATE TABLE IF NOT EXISTS `yc_news` (
 
 CREATE TABLE IF NOT EXISTS `yc_product_categories` (
   `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `parent_id` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  `level` TINYINT UNSIGNED NOT NULL DEFAULT 1,
+  `path` VARCHAR(500) NOT NULL DEFAULT '',
   `name` VARCHAR(100) NOT NULL,
   `sort` INT NOT NULL DEFAULT 0,
   `status` VARCHAR(20) NOT NULL DEFAULT 'enabled',
@@ -40,7 +43,8 @@ CREATE TABLE IF NOT EXISTS `yc_product_categories` (
   `deleted_at` DATETIME DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `uk_product_category_name` (`name`, `deleted_at`),
-  KEY `idx_product_category_status` (`status`, `sort`)
+  KEY `idx_product_category_status` (`status`, `sort`),
+  KEY `idx_product_categories_parent` (`parent_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `yc_products` (
@@ -48,6 +52,7 @@ CREATE TABLE IF NOT EXISTS `yc_products` (
   `name` VARCHAR(200) NOT NULL,
   `category` VARCHAR(50) DEFAULT NULL,
   `category_id` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  `ancestor_ids` VARCHAR(500) NOT NULL DEFAULT '',
   `summary` VARCHAR(500) DEFAULT NULL,
   `content` TEXT,
   `cover_image` VARCHAR(255) DEFAULT NULL,
@@ -59,6 +64,7 @@ CREATE TABLE IF NOT EXISTS `yc_products` (
   `deleted_at` DATETIME DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `idx_products_category` (`category_id`),
+  KEY `idx_products_ancestors` (`ancestor_ids`),
   KEY `idx_products_status` (`status`),
   KEY `idx_products_featured` (`featured`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
