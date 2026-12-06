@@ -1,11 +1,15 @@
 <template>
   <PageContainer title="产品管理" description="管理上架产品">
     <template #search>
-      <el-select v-model="filters.category_id" class="ctrl" placeholder="全部分类" clearable @change="search">
-        <el-option v-for="item in categoryOptions" :key="item.id" :label="item.path || item.name" :value="Number(item.id)" />
-      </el-select>
-      <el-input v-model="filters.keyword" class="ctrl" placeholder="搜索产品名称" clearable @keyup.enter="search" />
-      <el-button @click="search">查询</el-button>
+      <el-form inline :model="filters" @submit.prevent="search">
+        <el-form-item>
+          <el-select v-model="filters.category_id" class="ctrl" placeholder="全部分类" clearable @change="search">
+            <el-option v-for="item in categoryOptions" :key="item.id" :label="item.path || item.name" :value="Number(item.id)" />
+          </el-select>
+        </el-form-item>
+        <el-form-item><el-input v-model="filters.keyword" class="ctrl" placeholder="搜索产品名称" clearable @keyup.enter="search" /></el-form-item>
+        <el-form-item><el-button type="primary" @click="search">查询</el-button></el-form-item>
+      </el-form>
     </template>
     <template #toolbar><el-button type="primary" @click="openCreate">新增产品</el-button></template>
     <el-table :data="list" v-loading="loading" border>

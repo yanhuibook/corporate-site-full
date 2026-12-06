@@ -17,46 +17,6 @@ class FileService extends ContentService
     protected string $table = 'files';
     protected string $alias = 'f';
 
-    private const CATEGORIES = [
-        'image' => [
-            'label' => '图片',
-            'dir' => 'images',
-            'ext' => ['jpg', 'jpeg', 'png', 'gif', 'webp'],
-            'mime' => ['image/jpeg', 'image/png', 'image/gif', 'image/webp'],
-            'max_size' => 5242880,
-            'accept' => '.jpg,.jpeg,.png,.gif,.webp,image/*',
-        ],
-        'video' => [
-            'label' => '视频',
-            'dir' => 'videos',
-            'ext' => ['mp4'],
-            'mime' => ['video/mp4'],
-            'max_size' => 104857600,
-            'accept' => '.mp4,video/mp4',
-        ],
-        'audio' => [
-            'label' => '音频',
-            'dir' => 'audios',
-            'ext' => ['mp3'],
-            'mime' => ['audio/mpeg', 'audio/mp3'],
-            'max_size' => 20971520,
-            'accept' => '.mp3,audio/mpeg',
-        ],
-        'document' => [
-            'label' => '文档',
-            'dir' => 'documents',
-            'ext' => ['txt', 'docx', 'xlsx', 'pdf'],
-            'mime' => [
-                'text/plain',
-                'application/pdf',
-                'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-                'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-            ],
-            'max_size' => 20971520,
-            'accept' => '.txt,.docx,.xlsx,.pdf',
-        ],
-    ];
-
     protected array $filterRules = [
         'keyword'  => ['field' => 'f.original_name', 'type' => 'like'],
         'category' => ['field' => 'f.category', 'type' => 'enum', 'values' => ['image', 'video', 'audio', 'document']],

@@ -1,12 +1,18 @@
 <template>
   <PageContainer title="文件管理" description="统一管理文章正文图片、封面图、视频、音频和文档">
     <template #search>
-      <el-select v-model="filters.category" class="ctrl" placeholder="全部分类" clearable @change="search">
-        <el-option v-for="item in categoryOptions" :key="item.value" :label="item.label" :value="item.value" />
-      </el-select>
-      <el-input v-model="filters.keyword" class="ctrl" placeholder="搜索文件名" clearable @keyup.enter="search" />
-      <el-button @click="search">查询</el-button>
-      <el-button @click="reset">重置</el-button>
+      <el-form inline :model="filters" @submit.prevent="search">
+        <el-form-item>
+          <el-select v-model="filters.category" class="ctrl" placeholder="全部分类" clearable @change="search">
+            <el-option v-for="item in categoryOptions" :key="item.value" :label="item.label" :value="item.value" />
+          </el-select>
+        </el-form-item>
+        <el-form-item><el-input v-model="filters.keyword" class="ctrl" placeholder="搜索文件名" clearable @keyup.enter="search" /></el-form-item>
+        <el-form-item>
+          <el-button type="primary" @click="search">查询</el-button>
+          <el-button @click="reset">重置</el-button>
+        </el-form-item>
+      </el-form>
     </template>
 
     <template #toolbar>
