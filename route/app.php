@@ -42,6 +42,7 @@ Route::get('api/admin/csrf', [Auth::class, 'csrf']);
 
 Route::group('api/admin', function () {
     Route::get('me', [Auth::class, 'me']);
+    Route::post('profile/password', [Auth::class, 'changePassword']);
     Route::get('dashboard', [Dashboard::class, 'index']);
 
     Route::get('news', [ApiNews::class, 'index']);

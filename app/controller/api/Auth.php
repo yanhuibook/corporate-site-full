@@ -40,4 +40,14 @@ class Auth extends \app\BaseController
     {
         return $this->success(AuthService::me());
     }
+
+    /**
+     * 当前登录用户自助修改密码。
+     *
+     * @auth false 已登录即可修改自己的密码，不要求权限节点
+     */
+    public function changePassword(Request $request): Response
+    {
+        return $this->success(AuthService::changePassword($request->param()));
+    }
 }

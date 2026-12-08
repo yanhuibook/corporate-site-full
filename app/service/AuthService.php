@@ -105,6 +105,51 @@ class AuthService extends BaseService
         return ['csrf_token' => self::ensureCsrf()];
     }
 
+    /**
+     * 当前登录管理员自助修改密码。
+     *
+     * 校验顺序：已登录 → 当前密码正确 → 新密码≥10 位 → 两次一致 → 不得与旧密码相同。
+     * 日志只记账号 id，绝不记录任何密码明文或哈希。
+     */
+    public static function changePassword($data): array
+    {
+        $adminId = (int) Session::get('admin_id', 0);
+        if ($adminId <= 0) {
+            throw new ApiException(401, '未登录');
+        }
+
+        $admin = Admin::find($adminId);
+        if (!$admin) {
+            throw new ApiException(401, '账号不存在');
+        }
+
+        $old    = (string) ($data['old_password'] ?? '');
+        $new    = (string) ($data['new_password'] ?? '');
+        $confirm = (string) ($data['confirm_password'] ?? '');
+        $hash   = (string) $admin->getAttr('password_hash');
+
+        if (!password_verify($old, $hash)) {
+            throw new ApiException(422, '当前密码不正确');
+        }
+        if (strlen($new) < 10) {
+            throw new ApiException(422, '新密码至少 10 位');
+        }
+        if ($new !== $confirm) {
+            throw new ApiException(422, '两次输入的新密码不一致');
+        }
+        if (password_verify($new, $hash)) {
+            throw new ApiException(422, '新密码不能与当前密码相同');
+        }
+
+        $admin->save([
+            'password_hash' => password_hash($new, PASSWORD_DEFAULT),
+            'updated_at'    => date('Y-m-d H:i:s'),
+        ]);
+        OperationLogger::log(request(), 'user.password.change', 'admin', $adminId, ['id' => $adminId]);
+
+        return ['message' => '密码已修改'];
+    }
+
     private static function ensureCsrf(): string
     {
         $token = (string) Session::get('csrf_token', '');

@@ -11,6 +11,7 @@ const ICONS = {
   settings: Tools,
   'system-settings': Setting,
   users: User,
+  profile: User,
   logs: Tickets
 };
 

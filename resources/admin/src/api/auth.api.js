@@ -8,3 +8,5 @@ export function me() { return request('get', '/api/admin/me'); }
 
 export function csrf() { return request('get', '/api/admin/csrf'); }
 
+export function changePassword(data) { return request('post', '/api/admin/profile/password', data); }
+
