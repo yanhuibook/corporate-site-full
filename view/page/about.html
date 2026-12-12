@@ -1,12 +1,39 @@
 {extend name="layout/public" /}
 
-{block name="title"}关于我们 - {$settings.seo_title|default='企业官网'}{/block}
+{block name="title"}{if !empty($page.seo_title)}{$page.seo_title}{else}{$page.title|default='关于我们'} - {$settings.seo_title|default='企业官网'}{/if}{/block}
 
 {block name="content"}
 <section class="page-section">
-    <article class="detail-content">
-        <h1>关于我们</h1>
-        <div class="detail-body">{$settings.company_intro|default='暂无公司介绍。'|raw}</div>
+    <article class="page-hero detail-content">
+        <h1 class="section-heading">{$page.title|default='关于我们'}</h1>
+        {if !empty($page.subtitle)}<p class="section-subheading">{$page.subtitle}</p>{/if}
+        {if !empty($page.content)}<div class="detail-body">{$page.content|raw}</div>{else}<div class="detail-body">暂未填写关于我们的介绍。</div>{/if}
     </article>
+
+    {if !empty($page.children)}
+    <nav class="page-anchor-nav" aria-label="关于我们章节导航">
+        {volist name="page.children" id="child"}
+        {if $child.view_mode == 'section'}
+        <a href="#section-{$child.code}">{$child.title}</a>
+        {else}
+        <a href="/about/{$child.code}">{$child.title}</a>
+        {/if}
+        {/volist}
+    </nav>
+    <div class="page-section-grid">
+        {volist name="page.children" id="child"}
+        <article class="page-section-card" {if $child.view_mode == 'section'}id="section-{$child.code}"{/if}>
+            <h2>{$child.title}</h2>
+            {if !empty($child.subtitle)}<p class="page-section-card__subtitle">{$child.subtitle}</p>{/if}
+            {if !empty($child.summary)}<p class="page-section-card__summary">{$child.summary}</p>{/if}
+            {if $child.view_mode == 'section'}
+                {if !empty($child.content)}<div class="detail-body">{$child.content|raw}</div>{/if}
+            {else}
+                <a class="page-section-card__link" href="/about/{$child.code}">查看详情</a>
+            {/if}
+        </article>
+        {/volist}
+    </div>
+    {/if}
 </section>
 {/block}

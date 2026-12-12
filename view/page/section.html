@@ -1,0 +1,19 @@
+{extend name="layout/public" /}
+
+{block name="title"}{if !empty($page.seo_title)}{$page.seo_title}{else}{$page.title|default='页面不存在'} - {$settings.seo_title|default='企业官网'}{/if}{/block}
+
+{block name="content"}
+<section class="page-section">
+    <article class="detail-content">
+        {if !empty($page.title)}
+        <div class="page-breadcrumb"><a href="/{$page.root_code|default='about'}">返回{$page.root_title|default='栏目首页'}</a></div>
+        <h1 class="section-heading">{$page.title}</h1>
+        {if !empty($page.subtitle)}<p class="section-subheading">{$page.subtitle}</p>{/if}
+        {if !empty($page.summary)}<p class="page-lead">{$page.summary}</p>{/if}
+        {if !empty($page.content)}<div class="detail-body">{$page.content|raw}</div>{else}<div class="detail-body">暂未填写该页面内容。</div>{/if}
+        {else}
+        <div class="detail-body">页面不存在或尚未发布。</div>
+        {/if}
+    </article>
+</section>
+{/block}

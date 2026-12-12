@@ -45,7 +45,15 @@ class SettingService extends BaseService
             if (!is_string($key) || !is_scalar($value)) {
                 continue;
             }
-            Setting::updateOrCreate(['setting_key' => $key], ['setting_value' => (string) $value]);
+            $existing = Setting::withTrashed()->where('setting_key', $key)->find();
+            if ($existing) {
+                if ($existing['deleted_at'] !== null) {
+                    $existing->restore();
+                }
+                $existing->save(['setting_value' => (string) $value]);
+            } else {
+                Setting::create(['setting_key' => $key, 'setting_value' => (string) $value]);
+            }
         }
     }
 }

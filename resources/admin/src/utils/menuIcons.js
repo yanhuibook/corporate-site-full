@@ -7,6 +7,7 @@ const ICONS = {
   'product-categories': Files,
   products: Goods,
   cases: Picture,
+  pages: Document,
   files: FolderOpened,
   settings: Tools,
   'system-settings': Setting,

@@ -21,6 +21,7 @@ const routes = [
       { path: 'products/create', component: () => import('./views/products/form.vue'), meta: { title: '新增产品', hidden: true } },
       { path: 'products/edit/:id', component: () => import('./views/products/form.vue'), meta: { title: '编辑产品', hidden: true } },
       { path: 'cases', component: () => import('./views/cases/index.vue'), meta: { title: '案例管理', icon: Picture, group: '内容管理', node: 'case_controller/index' } },
+      { path: 'pages', component: () => import('./views/pages/index.vue'), meta: { title: '页面管理', icon: Document, group: '内容管理', node: 'pages/index' } },
       { path: 'files', component: () => import('./views/files/index.vue'), meta: { title: '文件管理', icon: FolderOpened, node: 'file/index' } },
       { path: 'settings', component: () => import('./views/settings/index.vue'), meta: { title: '站点设置', icon: Tools, node: 'settings/index' } },
       { path: 'system-settings', component: () => import('./views/system-settings/index.vue'), meta: { title: '系统设置', icon: Setting, node: 'system_settings/index' } },

@@ -15,6 +15,7 @@ use app\controller\api\File as ApiFile;
 use app\controller\api\Log as ApiLog;
 use app\controller\api\News as ApiNews;
 use app\controller\api\NewsCategory;
+use app\controller\api\Pages as ApiPages;
 use app\controller\api\Product as ApiProduct;
 use app\controller\api\ProductCategory as ApiProductCategory;
 use app\controller\api\Role as ApiRole;
@@ -31,8 +32,10 @@ Route::get('/products', [PublicProduct::class, 'index']);
 Route::get('/products/<id>', [PublicProduct::class, 'read']);
 Route::get('/cases', [CaseController::class, 'index']);
 Route::get('/cases/<id>', [CaseController::class, 'read']);
-Route::get('/about', [About::class, 'index']);
-Route::get('/contact', [Contact::class, 'index']);
+Route::get('/about', [About::class, 'index'])->completeMatch();
+Route::get('/about/<code>', [About::class, 'section'])->pattern(['code' => '[a-z0-9][a-z0-9-]*'])->completeMatch();
+Route::get('/contact', [Contact::class, 'index'])->completeMatch();
+Route::get('/contact/<code>', [Contact::class, 'section'])->pattern(['code' => '[a-z0-9][a-z0-9-]*'])->completeMatch();
 
 Route::get('/admin/login', [AdminEntry::class, 'index']);
 Route::get('/admin/<path>', [AdminEntry::class, 'index'])->pattern(['path' => '.*']);
@@ -83,6 +86,9 @@ Route::group('api/admin', function () {
 
     Route::get('settings', [Settings::class, 'index']);
     Route::post('settings', [Settings::class, 'save']);
+
+    Route::get('pages', [ApiPages::class, 'index']);
+    Route::post('pages', [ApiPages::class, 'save']);
 
     Route::get('system-settings', [SystemSettings::class, 'index']);
     Route::get('system-settings/upload', [SystemSettings::class, 'upload']);
