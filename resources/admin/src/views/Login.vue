@@ -68,7 +68,7 @@ import { ElMessage } from 'element-plus';
 import { User, Lock } from '@element-plus/icons-vue';
 import { login } from '../api/auth.api';
 import { setCsrfToken } from '../utils/request';
-import { setCurrentAdmin } from '../utils/admin';
+import { firstAllowedAdminPath, setCurrentAdmin } from '../utils/admin';
 
 const UserIcon = User;
 const LockIcon = Lock;
@@ -85,7 +85,7 @@ async function submit() {
     setCsrfToken(res.data?.csrf_token);
     setCurrentAdmin(res.data?.admin);
     ElMessage.success('登录成功');
-    router.push('/admin/dashboard');
+    router.push(firstAllowedAdminPath(router.options.routes));
   } catch (e) {
     error.value = e.message || '登录失败';
   } finally {

@@ -52,9 +52,13 @@ const route = useRoute();
 const router = useRouter();
 
 const menuRoutes = computed(() => {
+  // 菜单可见性由角色决定：无 node 的页面（如用户中心）对所有登录用户可见；
+  // 后端 AdminAuth 仍按节点做 403 兜底，前端只负责不显示无权菜单。
+  const allowed = new Set(currentAdmin.menus || []);
   const children = router.options.routes
     .find((r) => r.path === '/admin')
-    .children.filter((c) => c.meta?.title && !c.meta?.hidden);
+    .children.filter((c) => c.meta?.title && !c.meta?.hidden
+      && (!c.meta?.node || currentAdmin.isSuper || allowed.has(c.meta.node)));
   const groups = new Map();
   const result = [];
   for (const child of children) {

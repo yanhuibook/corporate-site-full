@@ -17,6 +17,7 @@ use app\controller\api\News as ApiNews;
 use app\controller\api\NewsCategory;
 use app\controller\api\Product as ApiProduct;
 use app\controller\api\ProductCategory as ApiProductCategory;
+use app\controller\api\Role as ApiRole;
 use app\controller\api\Settings;
 use app\controller\api\SystemSettings;
 use app\controller\api\User as ApiUser;
@@ -88,7 +89,12 @@ Route::group('api/admin', function () {
     Route::post('system-settings', [SystemSettings::class, 'save']);
 
     Route::get('users', [ApiUser::class, 'index']);
-    Route::get('roles', [ApiUser::class, 'roles']);
+    Route::get('roles', [ApiRole::class, 'index']);
+    Route::get('roles/menus', [ApiRole::class, 'menus']);
+    Route::post('roles', [ApiRole::class, 'store']);
+    Route::put('roles/<id>', [ApiRole::class, 'update']);
+    Route::delete('roles/<id>', [ApiRole::class, 'delete']);
+    Route::put('roles/<id>/menus', [ApiRole::class, 'assignMenus']);
     Route::post('users', [ApiUser::class, 'store']);
     Route::put('users/<id>', [ApiUser::class, 'update']);
     Route::post('users/<id>/password', [ApiUser::class, 'resetPassword']);

@@ -5,6 +5,7 @@ namespace app\service;
 
 use app\exception\ApiException;
 use app\model\Admin;
+use think\facade\Db;
 use think\facade\Session;
 
 class AuthService extends BaseService
@@ -81,7 +82,7 @@ class AuthService extends BaseService
     /**
      * 当前身份与 CSRF；token 缺失时主动补发。
      *
-     * @return array{admin: array{id:int,username:string}, csrf_token:string}
+     * @return array{admin: array{id:int,username:string,menus:array,is_super:bool}, csrf_token:string}
      */
     public static function me(): array
     {
@@ -90,10 +91,23 @@ class AuthService extends BaseService
             throw new ApiException(401, '未登录');
         }
 
+        $permission = new PermissionService();
+        $roleIds    = $permission->roleIds($adminId);
+        $isSuper    = $permission->hasSuper($roleIds);
+        $menuQuery  = Db::name('rule')->where('type', 'menu')->where('status', 'enabled')->whereNull('deleted_at');
+        if ($isSuper) {
+            $menus = array_values($menuQuery->column('node'));
+        } else {
+            $ruleIds = $roleIds ? Db::name('role_rule')->where('role_id', 'in', $roleIds)->column('rule_id') : [];
+            $menus   = $ruleIds ? array_values($menuQuery->where('id', 'in', $ruleIds)->column('node')) : [];
+        }
+
         return [
             'admin' => [
-                'id' => $adminId,
-                'username' => (string) Session::get('admin_username', ''),
+                'id'        => $adminId,
+                'username'  => (string) Session::get('admin_username', ''),
+                'menus'     => $menus,
+                'is_super'  => $isSuper,
             ],
             'csrf_token' => self::ensureCsrf(),
         ];

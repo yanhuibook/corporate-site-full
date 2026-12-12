@@ -1,4 +1,4 @@
-import { Odometer, Document, Files, FolderOpened, Goods, Picture, Setting, Tickets, Tools, User } from '@element-plus/icons-vue';
+import { Odometer, Document, Files, FolderOpened, Goods, Lock, Picture, Setting, Tickets, Tools, User } from '@element-plus/icons-vue';
 
 const ICONS = {
   dashboard: Odometer,
@@ -11,6 +11,7 @@ const ICONS = {
   settings: Tools,
   'system-settings': Setting,
   users: User,
+  roles: Lock,
   profile: User,
   logs: Tickets
 };
